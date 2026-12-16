@@ -15,6 +15,11 @@ type: suse-telco
 
 deployment_target: baremetal
 
+# lever defines this lab's network, disks and VMs; Ansible still prepares the host and
+# builds the images. For deployment_target: instruqt set provisioner: ansible (lever is
+# refused there), or to go back to the previous path on any target.
+provisioner: lever
+
 # What the lab is built from. Same Telco Cloud 3.7 pins and charts either way.
 #   product     SUSE Linux Micro 6.2 + Rancher Prime. Stage the SL Micro image
 #               on the KVM host first (SUSE download page, needs a login).
@@ -68,13 +73,12 @@ ansible:
   path: null
   inventory: deployer/inventory.local
 
-# The five VMs in definition.yaml and which of them become BareMetalHosts
-# (site-co, site-co-2, site-co-3 for site-co-01, site-ran for site-ran-01) are
-# rodeo-cli's built-in suse-telco layout since v0.28.0. Nothing to set here.
-
 # The edition picks the base image for mgmt and the downstream image. product
 # expects /var/lib/libvirt/images/SL-Micro.x86_64-6.2-Base-GM.raw.xz on the KVM
-# host. To use another file or a URL the host can fetch, uncomment:
+# host. To use another file or a URL the host can fetch, uncomment. On
+# --target aws, set url: the instance is created in the same run and its NVMe
+# is mounted over /var/lib/libvirt/images, so a file copied there beforehand
+# is hidden. A presigned link to a private S3 object in the region works.
 # telco:
 #   base_image:
 #     path: /var/lib/libvirt/images/SL-Micro.x86_64-6.2-Base-GM.raw.xz
@@ -87,7 +91,8 @@ rancher_tls:
 
 credentials:
   rancher_admin_password: "??rancher_admin_password"
-  # Emulated Redfish BMC (sushy-tools) for site-co and site-ran. Generated.
+  gitea_admin_password: "??gitea_admin_password"
+  # Emulated Redfish BMC (sushy-tools) for the four site hosts. Generated.
   bmc_password: "??bmc_password"
   # Console password for the mgmt VM. Generated. SSH is key-only.
   mgmt_root_password: "??mgmt_root_password"
